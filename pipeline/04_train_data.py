@@ -1,6 +1,6 @@
 """Train one logistic regression classifier per user on paper embeddings, then evaluate.
 
-Pipeline stage 4 of 4 (split_data.py -> crawl_papers.py -> embedding_papers.py -> train_data.py).
+Pipeline stage 4 of 4 (01_split_data.py -> 02_crawl_papers.py -> 03_embedding_papers.py -> 04_train_data.py).
 Resumable: checkpoints which users are done so an interrupted run can resume.
 """
 import json
@@ -19,8 +19,8 @@ V                   = 0.8
 S                   = 5.0
 MIN_TEST_EACH_CLASS = 3   # a user's test set needs at least this many samples per class to be scored
 RESULTS_FILE        = 'data/v2/results.csv'
-CHECKPOINT_FILE     = 'train_checkpoint.json'
-MODELS_DIR          = 'user_models'   # one pickled model per user
+CHECKPOINT_FILE     = '.checkpoints/train_checkpoint.json'
+MODELS_DIR          = 'models'   # one pickled model per user
 THRESHOLD_GRID      = np.linspace(0.1, 0.9, 81)
 # ─────────────────────────────────────────────────────────────
 
@@ -133,6 +133,7 @@ def print_running_stats(results: list) -> None:
 
 def main() -> None:
     os.makedirs(MODELS_DIR, exist_ok=True)
+    os.makedirs(os.path.dirname(CHECKPOINT_FILE), exist_ok=True)
 
     print("Loading embeddings...")
     emb_matrix = np.load('data/v2/embeddings_256.npy')

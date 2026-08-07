@@ -1,6 +1,6 @@
 """Select a balanced user pool from rated_papers.csv and build train/test/papers_list for data/v2.
 
-Pipeline stage 1 of 4 (split_data.py -> crawl_papers.py -> embedding_papers.py -> train_data.py).
+Pipeline stage 1 of 4 (01_split_data.py -> 02_crawl_papers.py -> 03_embedding_papers.py -> 04_train_data.py).
 """
 import numpy as np
 import pandas as pd

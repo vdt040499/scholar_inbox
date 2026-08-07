@@ -1,6 +1,6 @@
 """Embed paper title+abstract with GTE-Large, then reduce to 256 dims via PCA.
 
-Pipeline stage 3 of 4 (split_data.py -> crawl_papers.py -> embedding_papers.py -> train_data.py).
+Pipeline stage 3 of 4 (01_split_data.py -> 02_crawl_papers.py -> 03_embedding_papers.py -> 04_train_data.py).
 Resumable: caches raw (pre-PCA) embeddings to disk so an interrupted run can
 resume mid-batch instead of re-embedding everything from scratch.
 """
@@ -14,11 +14,11 @@ from sentence_transformers import SentenceTransformer
 from sklearn.decomposition import PCA
 
 # ── Config ───────────────────────────────────────────────────
-INPUT_FILE       = 'data/v2/papers_metadata.csv'   # output of crawl_papers.py
+INPUT_FILE       = 'data/v2/papers_metadata.csv'   # output of 02_crawl_papers.py
 OUTPUT_EMB       = 'data/v2/embeddings_256.npy'    # embeddings after PCA
 OUTPUT_IDS       = 'data/v2/embedding_ids.npy'      # arxiv_ids matching OUTPUT_EMB row-for-row
-CHECKPOINT_FILE  = 'embed_checkpoint.json'
-RAW_TEMP_FILE    = 'embeddings_raw_temp.npy'
+CHECKPOINT_FILE  = '.checkpoints/embed_checkpoint.json'
+RAW_TEMP_FILE    = '.checkpoints/embeddings_raw_temp.npy'
 BATCH_SIZE       = 64    # M3 Air: 64 fits comfortably; bump to 128 if not crashing
 PCA_DIM          = 256
 MODEL_NAME       = 'thenlper/gte-large'
@@ -100,6 +100,7 @@ def embed_corpus(model: SentenceTransformer, texts: list[str], start_idx: int, a
 
 
 def main() -> None:
+    os.makedirs(os.path.dirname(CHECKPOINT_FILE), exist_ok=True)
     device = detect_device()
 
     arxiv_ids, texts = load_corpus(INPUT_FILE)

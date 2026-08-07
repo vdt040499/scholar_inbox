@@ -1,6 +1,6 @@
 """Crawl arxiv metadata (title + abstract) for every paper in papers_list.csv.
 
-Pipeline stage 2 of 4 (split_data.py -> crawl_papers.py -> embedding_papers.py -> train_data.py).
+Pipeline stage 2 of 4 (01_split_data.py -> 02_crawl_papers.py -> 03_embedding_papers.py -> 04_train_data.py).
 Resumable: only fetches ids missing from OUTPUT_FILE, and checkpoints progress
 within a single run so it can pick back up after an interruption.
 """
@@ -15,7 +15,7 @@ import pandas as pd
 # ── Config ──────────────────────────────────────────────────────
 PAPERS_LIST     = 'data/v2/papers_list.csv'
 OUTPUT_FILE     = 'data/v2/papers_metadata.csv'
-CHECKPOINT_FILE = 'checkpoint_missing.json'
+CHECKPOINT_FILE = '.checkpoints/checkpoint_missing.json'
 BATCH_SIZE      = 20
 DELAY_SECONDS   = 5.0
 MAX_RETRIES     = 5
@@ -73,6 +73,8 @@ def load_missing_ids() -> tuple[list[str], pd.DataFrame]:
 
 
 def main() -> None:
+    os.makedirs(os.path.dirname(CHECKPOINT_FILE), exist_ok=True)
+
     missing_ids, crawled_df = load_missing_ids()
     if not missing_ids:
         print("Nothing to re-crawl!")

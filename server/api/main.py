@@ -12,7 +12,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from server import config, db
-from server.api.routers import digest, health, onboarding, papers, ratings, users
+from server.api.routers import digest, health, onboarding, papers, ratings, recommend, users
 
 
 @asynccontextmanager
@@ -35,6 +35,15 @@ async def lifespan(app: FastAPI):
     app.state.v2_papers_df = v2_papers_df
     app.state.v2_paper_ids = set(v2_papers_df['arxiv_id'])
 
+    # Offline ratings each selected user's baseline model was trained on (data/v2/train.csv).
+    # These predate the live SQLite `ratings` table, so they're kept separately and merged
+    # in at request time by routers that need "everything this user has ever rated".
+    train_df = pd.read_csv(config.V2_DATA_DIR / 'train.csv', dtype={'arxiv_id': str})
+    app.state.train_ratings_by_user = {
+        int(user_id): group[['arxiv_id', 'rating', 'time']].to_dict('records')
+        for user_id, group in train_df.groupby('user_id')
+    }
+
     yield
     app.state.db.close()
 
@@ -54,3 +63,4 @@ app.include_router(papers.router, prefix='/api')
 app.include_router(ratings.router, prefix='/api')
 app.include_router(health.router, prefix='/api')
 app.include_router(onboarding.router, prefix='/api')
+app.include_router(recommend.router, prefix='/api')

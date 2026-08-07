@@ -65,6 +65,26 @@ class RatingOut(BaseModel):
     rating: int
 
 
+class RatedPaperOut(BaseModel):
+    arxiv_id: str
+    title: str
+    abstract: str
+    url: str
+    rating: Literal[-1, 1]
+    rated_at: str
+
+
+class RatedPapersOut(BaseModel):
+    items: list[RatedPaperOut]
+    has_more: bool
+
+
+class RecommendJobOut(BaseModel):
+    status: Literal['idle', 'running', 'done', 'error']
+    digest_date: Optional[str] = None
+    error: Optional[str] = None
+
+
 class HealthOut(BaseModel):
     status: Literal['ok']
     live_pool_size: int

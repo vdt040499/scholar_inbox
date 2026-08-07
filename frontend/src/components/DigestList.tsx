@@ -19,13 +19,14 @@ export function DigestList({
     return (
       <EmptyState
         title="No digest yet for this date"
-        subtitle="Run the nightly job (server/run_nightly.py) to crawl new arXiv papers and build a digest."
+        subtitle="Run the nightly job to crawl new arXiv papers and build a digest."
       />
     )
   }
 
   return (
     <div className="flex flex-col gap-4">
+      <h2 className="text-base font-semibold text-[#111827] dark:text-slate-100">Paper Recommendations</h2>
       <ScoreLegend />
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {digest.items.map((item) => (

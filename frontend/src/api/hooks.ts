@@ -1,6 +1,17 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from './client'
-import type { DigestOut, HealthOut, OnboardingPaperOut, RatingIn, UserCreateOut, UserOut } from './types'
+import type {
+  DigestOut,
+  HealthOut,
+  OnboardingPaperOut,
+  RatedPapersOut,
+  RatingIn,
+  RecommendJobOut,
+  UserCreateOut,
+  UserOut,
+} from './types'
+
+const RATED_PAPERS_PAGE_SIZE = 20
 
 export function useUsers() {
   return useQuery({
@@ -37,6 +48,35 @@ export function useHealth() {
     queryKey: ['health'],
     queryFn: () => api.get<HealthOut>('/api/health'),
     refetchInterval: 60_000,
+  })
+}
+
+export function useRatedPapers(userId: number | undefined) {
+  return useInfiniteQuery({
+    queryKey: ['rated-papers', userId],
+    queryFn: ({ pageParam }) =>
+      api.get<RatedPapersOut>(
+        `/api/users/${userId}/ratings?limit=${RATED_PAPERS_PAGE_SIZE}&offset=${pageParam}`,
+      ),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage, allPages) =>
+      lastPage.has_more ? allPages.length * RATED_PAPERS_PAGE_SIZE : undefined,
+    enabled: userId !== undefined,
+  })
+}
+
+export function useTriggerRecommend(userId: number | undefined) {
+  return useMutation({
+    mutationFn: () => api.post<RecommendJobOut>(`/api/users/${userId}/recommend`, {}),
+  })
+}
+
+export function useRecommendStatus(userId: number | undefined, enabled: boolean) {
+  return useQuery({
+    queryKey: ['recommend-status', userId],
+    queryFn: () => api.get<RecommendJobOut>(`/api/users/${userId}/recommend/status`),
+    enabled: enabled && userId !== undefined,
+    refetchInterval: (query) => (query.state.data?.status === 'running' ? 2000 : false),
   })
 }
 

@@ -52,6 +52,26 @@ export interface RatingIn {
   rating: 1 | -1
 }
 
+export interface RatedPaperOut {
+  arxiv_id: string
+  title: string
+  abstract: string
+  url: string
+  rating: 1 | -1
+  rated_at: string
+}
+
+export interface RatedPapersOut {
+  items: RatedPaperOut[]
+  has_more: boolean
+}
+
+export interface RecommendJobOut {
+  status: 'idle' | 'running' | 'done' | 'error'
+  digest_date: string | null
+  error: string | null
+}
+
 export interface HealthOut {
   status: 'ok'
   live_pool_size: number

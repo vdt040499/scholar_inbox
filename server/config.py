@@ -31,3 +31,8 @@ GTE_MODEL_NAME    = 'thenlper/gte-large'   # mirrors pipeline/03_embedding_paper
 NEW_USER_ID_BASE     = 100_000
 ONBOARDING_PAPER_COUNT = 20
 ONBOARDING_MIN_UPVOTES = 3
+
+# On-demand "recommend new papers" button (server/api/routers/recommend.py): crawls a
+# shorter window and fewer results than the nightly job so the button doesn't block for minutes.
+RECOMMEND_CRAWL_WINDOW_HOURS = 24
+RECOMMEND_MAX_RESULTS         = 500

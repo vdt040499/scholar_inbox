@@ -6,6 +6,8 @@ import { Header } from './components/Header'
 import { UserSwitcher } from './components/UserSwitcher'
 import { DatePicker } from './components/DatePicker'
 import { DigestList } from './components/DigestList'
+import { RatedPapersList } from './components/RatedPapersList'
+import { RecommendButton } from './components/RecommendButton'
 import { LoadingSkeleton } from './components/LoadingSkeleton'
 import { UserPicker } from './components/UserPicker'
 import { Onboarding } from './components/Onboarding'
@@ -57,6 +59,7 @@ function DigestPage() {
                 onSelect={setSelectedDate}
               />
             )}
+            <RecommendButton userId={parsedUserId} onDone={setSelectedDate} />
             <UserSwitcher users={users} currentUserId={parsedUserId} />
             <button
               type="button"
@@ -77,8 +80,9 @@ function DigestPage() {
           )
         }
       />
-      <main className="mx-auto max-w-6xl px-6 py-8 sm:px-10">
+      <main className="mx-auto flex max-w-6xl flex-col gap-10 px-6 py-8 sm:px-10">
         {isLoading ? <LoadingSkeleton /> : <DigestList digest={digest} isLoading={false} userId={parsedUserId} />}
+        <RatedPapersList userId={parsedUserId} />
       </main>
     </div>
   )
